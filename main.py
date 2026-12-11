@@ -1,19 +1,10 @@
-# main.py
-# EECE2140 Final Project - Advanced University Course Registration System
-# Menu-driven program. Run with:  python main.py
-
 from registration_system import RegistrationSystem
 from schedule import DAYS, normalize_day, to_minutes, format_time
 
 LINE = "=" * 132
 
 
-# ----------------------------------------------------------------------
-# Small helper functions
-# ----------------------------------------------------------------------
 def pad(text, width):
-    """Return text padded with spaces to exactly `width` characters.
-    Text that is too long is cut short so the table columns stay lined up."""
     text = str(text)
     if len(text) > width:
         text = text[:width - 1] + "~"
@@ -21,12 +12,10 @@ def pad(text, width):
 
 
 def ask(prompt):
-    """Read a line from the user with leading/trailing spaces removed."""
     return input(prompt).strip()
 
 
 def ask_number(prompt):
-    """Keep asking until the user types a whole number (input validation)."""
     while True:
         text = ask(prompt)
         if text.isdigit():
@@ -38,9 +27,6 @@ def pause():
     input("\nPress Enter to continue...")
 
 
-# ----------------------------------------------------------------------
-# Task 1: display courses in a table
-# ----------------------------------------------------------------------
 def print_course_table(courses, title="Courses"):
     print()
     print(LINE)
@@ -71,9 +57,6 @@ def print_course_table(courses, title="Courses"):
     print(str(len(courses)) + " course(s) shown. FULL = no seats remaining.")
 
 
-# ----------------------------------------------------------------------
-# Task 2: student information
-# ----------------------------------------------------------------------
 def list_to_text(items):
     if len(items) == 0:
         return "None"
@@ -98,7 +81,6 @@ def print_student_info(system, student):
 
 
 def print_weekly_schedule(system, student):
-    """Show the student's registered courses grouped by day (nested loops)."""
     print()
     print("Weekly schedule for", student.get_name())
     if len(student.get_registered()) == 0:
@@ -106,7 +88,6 @@ def print_weekly_schedule(system, student):
         return
     for day in DAYS:
         print(day + ":")
-        # Collect (start time in minutes, text) tuples, then sort them by time
         classes = []
         for course_id in student.get_registered():
             course = system.find_course(course_id)
@@ -131,9 +112,6 @@ def print_student_list(system):
               pad(student.get_year(), 11) + str(student.get_total_credits()))
 
 
-# ----------------------------------------------------------------------
-# Task 3: search / filter menu
-# ----------------------------------------------------------------------
 def search_menu(system):
     while True:
         print()
@@ -172,9 +150,6 @@ def search_menu(system):
             print("  Invalid choice. Please enter 0-4.")
 
 
-# ----------------------------------------------------------------------
-# Tasks 4, 5, 7: student menu
-# ----------------------------------------------------------------------
 def register_course(system, student):
     course_id = ask("Enter the course ID to register for: ")
     success, messages = system.register(student.get_id(), course_id)
@@ -241,7 +216,6 @@ def student_menu(system, student):
 
 
 def select_student(system):
-    """Task 2: the student must exist before any registration operation."""
     student = system.find_student(ask("Enter your student ID (e.g. S1002): "))
     if student is None:
         print("  No student with that ID was found.")
@@ -250,9 +224,6 @@ def select_student(system):
     student_menu(system, student)
 
 
-# ----------------------------------------------------------------------
-# Main menu
-# ----------------------------------------------------------------------
 def main():
     system = RegistrationSystem()
     print(LINE)

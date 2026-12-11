@@ -1,15 +1,4 @@
-# data.py
-# Starting data for the registration system.
-#
-# Each course and student is stored as a dictionary (Lecture 13) so the data
-# is easy to read and change. registration_system.py turns these dictionaries
-# into Course and Student objects when the program starts.
-#
-# NOTE: "enrolled" is the number of students already in the course when the
-# program starts. It INCLUDES the students listed below who are already
-# registered for that course, plus other students who are not in this demo.
-
-MAX_CREDITS = 13   # credit limit is inclusive: exactly 13 is allowed
+MAX_CREDITS = 13
 
 COURSES = [
     {"id": "ECE101", "name": "Introduction to Python Programming", "credits": 4,
