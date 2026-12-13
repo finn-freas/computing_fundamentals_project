@@ -1,11 +1,15 @@
 from data import load_data
-from registration import (DAYS, clean, schedule_text, remaining_seats, total_credits, missing_prereqs,
-                          search, with_seats, by_credits, by_day, register, drop)
+from registration import clean, fix_day, list_text, schedule_text, remaining_seats, total_credits
+from registration import missing_prereqs, search, with_seats, by_credits, by_day, register, drop
 
 
 def pad(text, width):
     text = str(text)
-    return text[:width - 1].ljust(width)
+    if len(text) >= width:
+        text = text[:width - 1]
+    while len(text) < width:
+        text = text + " "
+    return text
 
 
 def show_courses(courses, ids):
@@ -17,17 +21,19 @@ def show_courses(courses, ids):
     print("-" * 125)
     for cid in ids:
         c = courses[cid]
-        status = "FULL" if remaining_seats(c) <= 0 else "Open"
-        prereqs = ", ".join(c["prereqs"]) if len(c["prereqs"]) > 0 else "None"
+        if remaining_seats(c) <= 0:
+            status = "FULL"
+        else:
+            status = "Open"
         print(pad(cid, 9) + pad(c["name"], 36) + pad(c["credits"], 4) + pad(c["instructor"], 15)
               + pad(c["capacity"], 5) + pad(c["enrolled"], 5) + pad(remaining_seats(c), 6)
-              + pad(schedule_text(c), 25) + pad(prereqs, 16) + status)
+              + pad(schedule_text(c), 25) + pad(list_text(c["prereqs"]), 16) + status)
 
 
 def show_student(student, sid, courses):
     print("Name:", student["name"], "| ID:", sid, "| Year:", student["year"])
-    print("Completed:", ", ".join(student["completed"]) or "None")
-    print("Registered:", ", ".join(student["registered"]) or "None")
+    print("Completed:", list_text(student["completed"]))
+    print("Registered:", list_text(student["registered"]))
     print("Total credits:", total_credits(student, courses))
 
 
@@ -45,24 +51,28 @@ def search_menu(courses):
         else:
             print("Please enter a whole number.")
     elif choice == "4":
-        day = input("Day (Mon-Fri): ")
-        if day.strip()[:3].capitalize() in DAYS:
-            show_courses(courses, by_day(courses, day))
-        else:
+        day = fix_day(input("Day (Mon-Fri): "))
+        if day == "":
             print("Not a valid weekday.")
+        else:
+            show_courses(courses, by_day(courses, day))
     else:
         print("Invalid choice.")
 
 
 def student_menu(student, sid, courses):
     while True:
-        print("\n1. My info  2. Register  3. Drop  4. Check prerequisites  0. Back")
+        print()
+        print("1. My info  2. Register  3. Drop  4. Check prerequisites  0. Back")
         choice = input("Choice: ").strip()
         if choice == "1":
             show_student(student, sid, courses)
         elif choice == "2":
             ok, messages = register(student, input("Course ID: "), courses)
-            print("Success:" if ok else "Registration rejected:")
+            if ok:
+                print("Success:")
+            else:
+                print("Registration rejected:")
             for message in messages:
                 print(" -", message)
         elif choice == "3":
@@ -77,7 +87,7 @@ def student_menu(student, sid, courses):
                 if len(missing) == 0:
                     print("All prerequisites for", cid, "are complete.")
                 else:
-                    print("Still needed:", ", ".join(missing))
+                    print("Still needed:", list_text(missing))
         elif choice == "0":
             break
         else:
@@ -87,11 +97,15 @@ def student_menu(student, sid, courses):
 def main():
     courses, students = load_data()
     while True:
-        print("\n=== Course Registration ===")
+        print()
+        print("=== Course Registration ===")
         print("1. Display all courses  2. Search/filter courses  3. Select student  0. Exit")
         choice = input("Choice: ").strip()
         if choice == "1":
-            show_courses(courses, list(courses))
+            all_ids = []
+            for cid in courses:
+                all_ids.append(cid)
+            show_courses(courses, all_ids)
         elif choice == "2":
             search_menu(courses)
         elif choice == "3":

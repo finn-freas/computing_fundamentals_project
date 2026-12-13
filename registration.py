@@ -1,10 +1,28 @@
 from data import MAX_CREDITS
 
-DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+DAYS = {"mon": "Mon", "tue": "Tue", "wed": "Wed", "thu": "Thu", "fri": "Fri"}
 
 
 def clean(text):
     return text.strip().upper()
+
+
+def fix_day(text):
+    text = text.strip().lower()[:3]
+    if text in DAYS:
+        return DAYS[text]
+    return ""
+
+
+def list_text(items):
+    if len(items) == 0:
+        return "None"
+    text = ""
+    for item in items:
+        if text != "":
+            text = text + ", "
+        text = text + item
+    return text
 
 
 def to_minutes(time_text):
@@ -13,12 +31,19 @@ def to_minutes(time_text):
 
 
 def format_time(time_text):
-    hours, minutes = to_minutes(time_text) // 60, to_minutes(time_text) % 60
-    suffix = "AM" if hours < 12 else "PM"
+    total = to_minutes(time_text)
+    hours = total // 60
+    minutes = total % 60
+    if hours < 12:
+        suffix = "AM"
+    else:
+        suffix = "PM"
     hours = hours % 12
     if hours == 0:
         hours = 12
-    return str(hours) + ":" + str(minutes).zfill(2) + " " + suffix
+    if minutes < 10:
+        return str(hours) + ":0" + str(minutes) + " " + suffix
+    return str(hours) + ":" + str(minutes) + " " + suffix
 
 
 def schedule_text(course):
@@ -29,7 +54,11 @@ def schedule_text(course):
 def times_conflict(a, b):
     if a["day"] != b["day"]:
         return False
-    return to_minutes(a["start"]) < to_minutes(b["end"]) and to_minutes(b["start"]) < to_minutes(a["end"])
+    start_a = to_minutes(a["start"])
+    end_a = to_minutes(a["end"])
+    start_b = to_minutes(b["start"])
+    end_b = to_minutes(b["end"])
+    return start_a < end_b and start_b < end_a
 
 
 def remaining_seats(course):
@@ -53,20 +82,35 @@ def missing_prereqs(student, course):
 
 def search(courses, keyword):
     keyword = keyword.strip().lower()
-    return [cid for cid in courses if keyword in cid.lower() or keyword in courses[cid]["name"].lower()]
+    found = []
+    for cid in courses:
+        if keyword in cid.lower() or keyword in courses[cid]["name"].lower():
+            found.append(cid)
+    return found
 
 
 def with_seats(courses):
-    return [cid for cid in courses if remaining_seats(courses[cid]) > 0]
+    found = []
+    for cid in courses:
+        if remaining_seats(courses[cid]) > 0:
+            found.append(cid)
+    return found
 
 
 def by_credits(courses, credits):
-    return [cid for cid in courses if courses[cid]["credits"] == credits]
+    found = []
+    for cid in courses:
+        if courses[cid]["credits"] == credits:
+            found.append(cid)
+    return found
 
 
 def by_day(courses, day):
-    day = day.strip()[:3].capitalize()
-    return [cid for cid in courses if courses[cid]["schedule"]["day"] == day]
+    found = []
+    for cid in courses:
+        if courses[cid]["schedule"]["day"] == day:
+            found.append(cid)
+    return found
 
 
 def check_registration(student, cid, courses):
@@ -85,10 +129,11 @@ def check_registration(student, cid, courses):
         reasons.append("This would bring you to " + str(new_total) + " credits (limit " + str(MAX_CREDITS) + ").")
     missing = missing_prereqs(student, course)
     if len(missing) > 0:
-        reasons.append("Missing prerequisite(s): " + ", ".join(missing) + ".")
+        reasons.append("Missing prerequisite(s): " + list_text(missing) + ".")
     for other in student["registered"]:
-        if other != cid and times_conflict(course["schedule"], courses[other]["schedule"]):
-            reasons.append("Schedule conflict with " + other + " (" + schedule_text(courses[other]) + ").")
+        if other != cid:
+            if times_conflict(course["schedule"], courses[other]["schedule"]):
+                reasons.append("Schedule conflict with " + other + " (" + schedule_text(courses[other]) + ").")
     return reasons
 
 
