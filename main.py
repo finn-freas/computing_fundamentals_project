@@ -29,7 +29,7 @@ courses = {
 }
 
 students = {
-    "S1001": {"name": "Dylan", "year": "Freshman", "completed": [], "registered": []},
+    "S1001": {"name": "Dylan", "year": "Sophomore", "completed": [], "registered": []},
     "S1002": {"name": "Finn Freas", "year": "Freshman", "completed": ["ECE101"], "registered": ["ECE201"]},
     "S1003": {"name": "Casey Rivera", "year": "Senior", "completed": ["ECE101", "ECE201", "ECE301", "MATH210"],
               "registered": ["ECE401", "ECE360", "ECE350"]},
